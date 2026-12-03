@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Treino VMP" />
+  <title>Treino VMP — Solano</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23000000'/%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='none' stroke='%232F80ED' stroke-width='3'/%3E%3Cpath d='M16 24v16M22 20v24M42 20v24M48 24v16M22 32h20' stroke='%233B82F6' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #000000;
+      --surface: #0D0E12;
+      --row-alt: #13151B;
+      --card-border: #1E222B;
+      --blue: #3B82F6;
+      --blue-bright: #539BFF;
+      --blue-dim: rgba(59, 130, 246, 0.16);
+      --blue-border: rgba(59, 130, 246, 0.35);
+      --text: #F5F7FA;
+      --text-muted: #8B93A1;
+      --text-dim: #5A6270;
+      --green: #22C55E;
+      --green-bg: rgba(34, 197, 94, 0.14);
+      --red: #EF4444;
+      --amber: #F59E0B;
+      --purple: #A855F7;
+      --cyan: #06B6D4;
+      --teal: #14B8A6;
+      --nav-height: 68px;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.4;
+      min-height: 100vh;
+      overscroll-behavior-y: none;
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(0, 0, 0, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--card-border);
+      padding: 12px 16px 10px;
+    }
+
+    .topbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-title {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .brand-badge {
+      font-size: 10px;
+      font-weight: 700;
+      background: var(--blue-dim);
+      color: var(--blue-bright);
+      border: 1px solid var(--blue-border);
+      padding: 2px 6px;
+      border-radius: 6px;
+      letter-spacing: 0.6px;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      background: var(--surface);
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.96);
+    }
+
+    .icon-btn.active {
+      background: var(--blue-dim);
+      border-color: var(--blue-border);
+      color: var(--blue-bright);
+    }
+
+    /* Workout Day Selector */
+    .day-selector-wrap {
+      padding: 12px 16px 4px;
+      position: sticky;
+      top: 59px;
+      z-index: 30;
+      background: linear-gradient(180deg, #000000 82%, rgba(0, 0, 0, 0));
+    }
+
+    .day-pills {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      scrollbar-width: none;
+    }
+
+    .day-pills::-webkit-scrollbar {
+      display: none;
+    }
+
+    .day-pill {
+      flex: 0 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--card-border);
+      color: var(--text-muted);
+      padding: 9px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      transition: all 0.15s ease;
+    }
+
+    .day-pill small {
+      font-size: 10px;
+      font-weight: 500;
+      color: var(--text-dim);
+    }
+
+    .day-pill.active {
+      background: var(--blue);
+      border-color: var(--blue-bright);
+      color: #FFFFFF;
+      box-shadow: 0 4px 16px rgba(59, 130, 246, 0.35);
+    }
+
+    .day-pill.active small {
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 6px 0 calc(var(--nav-height) + var(--safe-bottom) + 110px);
+    }
+
+    /* Workout Progress Strip */
+    .workout-summary {
+      margin: 6px 16px 14px;
+      padding: 12px 14px;
+      background: var(--surface);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+    }
+
+    .summary-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .summary-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .summary-stats {
+      font-size: 12px;
+      color: var(--blue-bright);
+      font-weight: 600;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background: #1B1F2A;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--blue), var(--blue-bright));
+      border-radius: 99px;
+      transition: width 0.25s ease;
+    }
+
+    /* Exercise Block (Hevy-inspired dark layout) */
+    .exercise-block {
+      margin-bottom: 18px;
+      border-bottom: 1px solid #14171F;
+      padding-bottom: 8px;
+    }
+
+    .exercise-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 16px 8px;
+      cursor: pointer;
+    }
+
+    .exercise-header-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .ex-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--blue-dim);
+      border: 1px solid var(--blue-border);
+      color: var(--blue-bright);
+      font-weight: 800;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .ex-avatar.done {
+      background: var(--green-bg);
+      border-color: rgba(34, 197, 94, 0.45);
+      color: var(--green);
+    }
+
+    .ex-title-wrap {
+      min-width: 0;
+    }
+
+    .ex-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--blue-bright);
+      line-height: 1.25;
+      word-break: break-word;
+    }
+
+    .ex-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 3px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .ex-schema-pill {
+      background: #141821;
+      border: 1px solid var(--card-border);
+      padding: 1px 6px;
+      border-radius: 6px;
+      color: #B9C4D6;
+      font-weight: 600;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+    }
+
+    .ex-chevron {
+      color: var(--text-dim);
+      font-size: 12px;
+      transition: transform 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .exercise-block.collapsed .ex-chevron {
+      transform: rotate(-90deg);
+    }
+
+    .exercise-block.collapsed .sets-table-wrap {
+      display: none;
+    }
+
+    /* Sets Table */
+    .sets-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .sets-table thead th {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      padding: 6px 6px 8px;
+      text-align: center;
+    }
+
+    .sets-table thead th:first-child {
+      padding-left: 14px;
+      width: 56px;
+    }
+
+    .sets-table thead th:last-child {
+      padding-right: 14px;
+      width: 48px;
+    }
+
+    .set-row {
+      background: #000000;
+      transition: background 0.15s ease;
+    }
+
+    .set-row:nth-child(even) {
+      background: var(--row-alt);
+    }
+
+    .set-row.completed {
+      background: rgba(34, 197, 94, 0.11);
+    }
+
+    .set-row td {
+      padding: 8px 5px;
+      text-align: center;
+      vertical-align: middle;
+    }
+
+    .set-row td:first-child {
+      padding-left: 14px;
+    }
+
+    .set-row td:last-child {
+      padding-right: 14px;
+    }
+
+    /* Set Type Badge */
+    .set-type-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 34px;
+      height: 28px;
+      padding: 0 7px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 800;
+      border: 1px solid transparent;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .type-A { color: var(--amber); background: rgba(245, 158, 11, 0.12); border-color: rgba(245, 158, 11, 0.28); }
+    .type-P { color: var(--cyan); background: rgba(6, 182, 212, 0.12); border-color: rgba(6, 182, 212, 0.28); }
+    .type-T { color: #FFFFFF; background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.18); }
+    .type-TF { color: #FB7185; background: rgba(251, 113, 133, 0.14); border-color: rgba(251, 113, 133, 0.35); }
+    .type-B { color: #C084FC; background: rgba(168, 85, 247, 0.14); border-color: rgba(168, 85, 247, 0.35); }
+    .type-C { color: #38BDF8; background: rgba(56, 189, 248, 0.14); border-color: rgba(56, 189, 248, 0.35); }
+    .type-R { color: #34D399; background: rgba(52, 211, 153, 0.14); border-color: rgba(52, 211, 153, 0.35); }
+    .type-DM { color: #F472B6; background: rgba(244, 114, 182, 0.14); border-color: rgba(244, 114, 182, 0.35); }
+
+    /* KG Input */
+    .kg-cell {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .kg-input-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .kg-input {
+      width: 72px;
+      height: 34px;
+      background: #0A0C10;
+      border: 1px solid #252A36;
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 700;
+      text-align: center;
+      outline: none;
+      padding: 0 6px;
+      -moz-appearance: textfield;
+    }
+
+    .kg-input::-webkit-outer-spin-button,
+    .kg-input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .kg-input:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.22);
+    }
+
+    .kg-sub {
+      font-size: 10px;
+      color: var(--text-dim);
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      white-space: nowrap;
+    }
+
+    .prog-up { color: var(--green); font-weight: 700; }
+    .prog-down { color: var(--red); font-weight: 700; }
+    .prog-eq { color: var(--blue-bright); font-weight: 700; }
+    .backoff-hint { color: #C084FC; font-weight: 600; cursor: pointer; text-decoration: underline dotted; }
+
+    /* Reps & Rest column */
+    .reps-cell {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .reps-text {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .rest-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--blue-bright);
+      background: var(--blue-dim);
+      border: 1px solid transparent;
+      padding: 2px 7px;
+      border-radius: 99px;
+      cursor: pointer;
+    }
+
+    .rest-chip:active {
+      transform: scale(0.94);
+      border-color: var(--blue);
+    }
+
+    /* Check button */
+    .check-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      border: 1.5px solid #2D3443;
+      background: #0B0D12;
+      color: transparent;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .check-btn svg {
+      width: 17px;
+      height: 17px;
+      stroke-width: 3;
+    }
+
+    .check-btn.checked {
+      background: var(--green);
+      border-color: var(--green);
+      color: #031509;
+      box-shadow: 0 0 12px rgba(34, 197, 94, 0.35);
+    }
+
+    /* Cardio Card */
+    .cardio-card {
+      margin: 10px 16px 18px;
+      padding: 14px;
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.14), #0D0E12 65%);
+      border: 1px solid var(--blue-border);
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .cardio-info {
+      flex: 1;
+    }
+
+    .cardio-tag {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      color: var(--blue-bright);
+      text-transform: uppercase;
+    }
+
+    .cardio-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      margin-top: 2px;
+    }
+
+    .cardio-dur {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    /* Action Buttons at bottom of workout */
+    .workout-footer-actions {
+      padding: 6px 16px 10px;
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-primary {
+      flex: 1;
+      background: var(--blue);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 12px;
+      padding: 13px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(59, 130, 246, 0.3);
+    }
+
+    .btn-primary:active { transform: scale(0.98); }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text-muted);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 13px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Floating Rest Timer */
+    .timer-bar {
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      bottom: calc(var(--nav-height) + var(--safe-bottom) + 10px);
+      max-width: 656px;
+      margin: 0 auto;
+      background: rgba(13, 16, 24, 0.96);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--blue-border);
+      border-radius: 16px;
+      padding: 10px 12px;
+      z-index: 45;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.75);
+      display: none;
+    }
+
+    .timer-bar.visible {
+      display: block;
+    }
+
+    .timer-bar.finished {
+      border-color: var(--green);
+      box-shadow: 0 0 24px rgba(34, 197, 94, 0.35);
+    }
+
+    .timer-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .timer-left {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .timer-clock {
+      font-size: 26px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--blue-bright);
+    }
+
+    .timer-bar.finished .timer-clock {
+      color: var(--green);
+    }
+
+    .timer-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .timer-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .t-btn {
+      background: #171B26;
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 6px 9px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .t-btn.blue {
+      background: var(--blue-dim);
+      border-color: var(--blue-border);
+      color: var(--blue-bright);
+    }
+
+    .timer-progress {
+      height: 4px;
+      background: #1B202E;
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .timer-progress-fill {
+      height: 100%;
+      background: var(--blue);
+      transition: width 0.3s linear;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: calc(var(--nav-height) + var(--safe-bottom));
+      padding-bottom: var(--safe-bottom);
+      background: rgba(5, 6, 9, 0.96);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--card-border);
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      z-index: 50;
+    }
+
+    .nav-item {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 18px;
+      border-radius: 14px;
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .nav-item .nav-icon-pill {
+      width: 48px;
+      height: 30px;
+      border-radius: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s ease;
+    }
+
+    .nav-item.active {
+      color: var(--blue-bright);
+    }
+
+    .nav-item.active .nav-icon-pill {
+      background: var(--blue-dim);
+      color: var(--blue-bright);
+    }
+
+    /* Views */
+    .view {
+      display: none;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    /* Progress & Legend Cards */
+    .section-card {
+      margin: 12px 16px;
+      padding: 16px;
+      background: var(--surface);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+    }
+
+    .section-card h2 {
+      margin: 0 0 12px;
+      font-size: 15px;
+      color: var(--blue-bright);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .select-input {
+      width: 100%;
+      background: #08090C;
+      border: 1px solid #252B38;
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .chart-box {
+      width: 100%;
+      min-height: 170px;
+      background: #07080B;
+      border: 1px solid #191D26;
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .empty-state {
+      color: var(--text-dim);
+      font-size: 13px;
+      text-align: center;
+      padding: 20px 12px;
+    }
+
+    .history-item {
+      padding: 10px 0;
+      border-bottom: 1px solid #191D26;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .history-item:last-child { border-bottom: none; }
+
+    .history-day {
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--text);
+    }
+
+    .history-date {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .history-vol {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--blue-bright);
+      text-align: right;
+    }
+
+    .legend-item {
+      display: flex;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid #181B24;
+      align-items: flex-start;
+    }
+
+    .legend-item:last-child { border-bottom: none; }
+
+    .legend-desc {
+      font-size: 13px;
+      color: #D1D8E4;
+      line-height: 1.45;
+    }
+
+    .legend-desc strong {
+      color: #FFFFFF;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .rest-grid {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .rest-row-label {
+      font-size: 13px;
+      color: #D1D8E4;
+    }
+
+    .rest-row-val {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--blue-bright);
+      background: var(--blue-dim);
+      padding: 4px 10px;
+      border-radius: 8px;
+      text-align: right;
+    }
+
+    .backup-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .backup-row button, .backup-row label {
+      flex: 1;
+      text-align: center;
+      background: #141822;
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Toast / Tooltip Modal */
+    .toast {
+      position: fixed;
+      top: 72px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      background: #111622;
+      border: 1px solid var(--blue-border);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      max-width: 90vw;
+      z-index: 90;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.7);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-row">
+      <div class="brand">
+        <div class="brand-title">
+          TREINO VMP <span class="brand-badge">SOLANO</span>
+        </div>
+        <div class="brand-sub" id="headerSub">Personalizado • Progressão de Carga</div>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn active" id="autoTimerToggle" title="Iniciar cronômetro ao marcar série">
+          ⏱ Auto
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- VIEW 1: TREINO -->
+  <main id="view-treino" class="view active">
+    <div class="day-selector-wrap">
+      <div class="day-pills" id="dayPills"></div>
+    </div>
+
+    <div class="container">
+      <div class="workout-summary">
+        <div class="summary-top">
+          <span class="summary-title" id="summaryTitle">Upper 1</span>
+          <span class="summary-stats" id="summaryStats">0/0 séries</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="summaryBar" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div id="exercisesContainer"></div>
+
+      <div id="cardioContainer"></div>
+
+      <div class="workout-footer-actions">
+        <button class="btn-secondary" id="btnResetChecks">Limpar ✓</button>
+        <button class="btn-primary" id="btnFinishWorkout">Concluir Treino</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- VIEW 2: PROGRESSO -->
+  <section id="view-progresso" class="view">
+    <div class="container">
+      <div class="section-card">
+        <h2>Evolução de Carga (kg)</h2>
+        <select id="progressExerciseSelect" class="select-input"></select>
+        <div class="chart-box" id="chartContainer">
+          <div class="empty-state">Conclua pelo menos 1 treino com cargas preenchidas para visualizar o gráfico.</div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <h2>Histórico de Treinos</h2>
+        <div id="historyList">
+          <div class="empty-state">Nenhum treino concluído ainda.</div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <h2>Backup dos Seus Dados</h2>
+        <p style="margin:0 0 10px; font-size:12px; color:var(--text-muted);">
+          Os pesos ficam salvos neste navegador. Exporte um backup em JSON para guardar no Drive ou transferir para outro aparelho.
+        </p>
+        <div class="backup-row">
+          <button id="btnExportJson">⬇ Exportar JSON</button>
+          <label for="importJsonInput">⬆ Importar JSON</label>
+          <input type="file" id="importJsonInput" accept="application/json" style="display:none" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 3: LEGENDA -->
+  <section id="view-legenda" class="view">
+    <div class="container">
+      <div class="section-card">
+        <h2>Tempo de Descanso</h2>
